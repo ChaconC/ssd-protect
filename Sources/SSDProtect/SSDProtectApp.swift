@@ -19,7 +19,10 @@ final class MenuModel: ObservableObject {
     @Published private(set) var scanning = false
     private var subscriptions: Set<AnyCancellable> = []
     private let notifications = ProtectionNotifications()
-    lazy var arbitrator = Arbitrator(restorationDefaults: .standard, protectionNotice: notifications.post, topologyChanged: { [weak self] in self?.refresh() }) { [weak self] state in
+    @MainActor private lazy var noticeQueue = ProtectionNoticeQueue(deliver: notifications.deliver)
+    lazy var arbitrator = Arbitrator(restorationDefaults: .standard, protectionNotice: { [weak self] notice in
+        MainActor.assumeIsolated { self?.noticeQueue.post(notice) }
+    }, topologyChanged: { [weak self] in self?.refresh() }) { [weak self] state in
         self?.inventory = state
     }
 
