@@ -64,10 +64,10 @@ struct Media {
 
     var isDiskImage: Bool { hasAncestor(conformingTo: "IOHDIXController") }
 
-    func hasAncestor(conformingTo className: String) -> Bool {
+    func hasAncestor(conformingTo classNames: String...) -> Bool {
         var entry = DADiskCopyIOMedia(disk)
         while entry != 0 {
-            if IOObjectConformsTo(entry, className) != 0 {
+            if classNames.contains(where: { IOObjectConformsTo(entry, $0) != 0 }) {
                 IOObjectRelease(entry)
                 return true
             }

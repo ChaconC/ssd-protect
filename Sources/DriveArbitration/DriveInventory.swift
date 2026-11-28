@@ -180,7 +180,7 @@ public enum DriveInventory {
                 let internalFlag = media.description[kDADiskDescriptionDeviceInternalKey] as? Bool
                 let kind: InventoryRow.Kind
                 let bus = media.description[kDADiskDescriptionDeviceProtocolKey] as? String
-                if bus == "Disk Image" || media.isDiskImage || media.hasAncestor(conformingTo: "AppleDiskImageDevice") {
+                if bus == "Disk Image" || media.hasAncestor(conformingTo: "IOHDIXController", "AppleDiskImageDevice") {
                     kind = .image
                 }
                 else if internalFlag == true { kind = .internalDisk }
