@@ -27,7 +27,11 @@ final class MenuModel: ObservableObject {
     private var revision = 0
     @Published private(set) var scanning = false
     private var subscriptions: Set<AnyCancellable> = []
-    lazy var arbitrator = Arbitrator(restorationDefaults: .standard, topologyChanged: { [weak self] in self?.refresh() }) { [weak self] state in
+    private let notifications = ProtectionNotifications()
+    @MainActor private lazy var noticeQueue = ProtectionNoticeQueue(deliver: notifications.deliver)
+    lazy var arbitrator = Arbitrator(restorationDefaults: .standard, protectionNotice: { [weak self] notice in
+        MainActor.assumeIsolated { self?.noticeQueue.post(notice) }
+    }, topologyChanged: { [weak self] in self?.refresh() }) { [weak self] state in
         self?.inventory = state
     }
 
@@ -500,7 +504,7 @@ struct DriveMenu: View {
                 .disabled(controlsUnavailable)
             }
             if let suspended {
-                Button("Turn Off Protection") { model.arbitrator.disableAPFSProtection(for: suspended) }
+                Button("Turn Off Protection") { model.arbitrator.disableAPFSProtection(for: suspended, named: row.name) }
                     .disabled(controlsUnavailable)
             }
         }
